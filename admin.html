@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W-Anime | Premium Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #F5C518; --primary-hover: #FFD646;
+            --bg: #07100b; --surface: #111e16; --surface-border: rgba(245, 197, 24, 0.15);
+            --text: #f0f4f2; --text-muted: #888;
+            --danger: #ef4444; --success: #10b981; --warning: #f59e0b;
+            --input-bg: rgba(255,255,255,0.03); --modal-bg: rgba(0,0,0,0.8);
+        }
+        body.light-theme {
+            --bg: #f4f7f6; --surface: rgba(255, 255, 255, 0.8); --surface-border: rgba(0,0,0,0.1);
+            --text: #1a1a1a; --text-muted: #666; --input-bg: rgba(0,0,0,0.05); --modal-bg: rgba(255,255,255,0.6);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; transition: 0.4s; -webkit-font-smoothing: antialiased; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--surface-border); display: flex; flex-direction: column; padding: 25px 20px; z-index: 10; backdrop-filter: blur(15px); }
+        .logo { font-size: 24px; font-weight: 900; color: var(--primary); text-align: center; margin-bottom: 40px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(245,197,24,0.3); }
+        body.light-theme .logo { color: var(--text); } body.light-theme .logo span { color: var(--primary); }
+        
+        .nav-btn { padding: 12px 15px; border-radius: 12px; color: var(--text-muted); font-weight: 800; font-size: 13px; text-transform: uppercase; cursor: pointer; transition: 0.3s; margin-bottom: 8px; }
+        .nav-btn:hover, .nav-btn.active { background: rgba(245, 197, 24, 0.1); color: var(--primary); transform: translateX(5px); }
+
+        .user-card { margin-top: auto; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 16px; border: 1px solid var(--surface-border); text-align: center; }
+        .badge { padding: 4px 12px; border-radius: 8px; font-size: 11px; font-weight: 900; background: rgba(245, 197, 24, 0.15); color: var(--primary); border: 1px solid rgba(245, 197, 24, 0.3); }
+        
+        .main-content { flex: 1; padding: 40px 50px; overflow-y: auto; position: relative; }
+        .section { display: none; animation: fadeIn 0.4s ease; } .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 32px; margin-bottom: 30px; font-weight: 900; text-transform: uppercase; border-left: 5px solid var(--primary); padding-left: 15px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .stat-card { background: var(--surface); padding: 25px; border-radius: 20px; border: 1px solid var(--surface-border); transition: 0.3s; }
+        .stat-card p { color: var(--text-muted); font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-card h3 { font-size: 36px; font-weight: 900; color: var(--primary); margin: 0; }
+
+        .table-container { background: var(--surface); border-radius: 20px; border: 1px solid var(--surface-border); overflow: hidden; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 15px 20px; border-bottom: 1px solid var(--surface-border); }
+        th { background: rgba(0,0,0,0.2); color: var(--primary); font-weight: 900; font-size: 11px; text-transform: uppercase; }
+        tr:hover td { background: var(--input-bg); }
+        
+        .btn { padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 800; font-size: 12px; transition: 0.3s; text-transform: uppercase; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #FF9900); color: #000; box-shadow: 0 4px 15px rgba(245, 197, 24, 0.3); }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .btn-action { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .f-group label { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .f-group input, .f-group textarea, .f-group select { width: 100%; padding: 12px; background: var(--input-bg); border: 1px solid var(--surface-border); border-radius: 10px; color: var(--text); outline: none; font-family: inherit; font-weight: 600; }
+        .f-group input:focus, .f-group textarea:focus { border-color: var(--primary); }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--modal-bg); z-index: 100; justify-content: center; align-items: center; backdrop-filter: blur(10px); padding: 20px; }
+        
+        /* Расширенная модалка с красивыми отступами */
+        .modal { background: var(--surface); padding: 40px; border-radius: 20px; border: 1px solid var(--surface-border); width: 100%; max-width: 650px; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .modal-close { position: absolute; top: 25px; right: 25px; font-size: 24px; color: var(--text-muted); cursor: pointer; transition: 0.3s; }
+        .modal-close:hover { color: var(--danger); transform: scale(1.1); }
+        
+        .chart-bar-bg { width: 100%; background: var(--input-bg); border-radius: 5px; height: 15px; overflow: hidden; margin-top: 5px; }
+        .chart-bar-fill { height: 100%; background: var(--primary); width: 0%; }
+        .status-banned { color: var(--danger); text-decoration: line-through; }
+
+        /* Красивые карточки для списка аниме в подборках */
+        .col-anime-item { display:flex; align-items:center; gap:20px; padding:15px 20px; border-radius:12px; background:var(--input-bg); border:1px solid transparent; cursor:pointer; transition:0.3s; margin-bottom: 12px; }
+        .col-anime-item:hover { background: rgba(255,255,255,0.05); border-color: rgba(245, 197, 24, 0.3); transform: translateY(-2px); }
+        .col-anime-item.checked { border-color: var(--primary); background: rgba(245, 197, 24, 0.05); }
+        
+        /* Сетка для масс-парсинга */
+        .mass-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-top: 15px; }
+        .mass-card { background: var(--input-bg); padding: 10px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,0.05); }
+        .mass-card img { width: 30px; height: 45px; object-fit: cover; border-radius: 4px; }
+    </style>
+</head>
+<body class="dark">
+
+<div class="sidebar">
+    <div class="logo">W-<span>ANIME</span></div>
+    <div class="nav-btn active" onclick="switchTab('dashboard', this)">📊 Сводка</div>
+    <div class="nav-btn" onclick="switchTab('anime', this)">🎬 Каталог</div>
+    <div class="nav-btn" onclick="switchTab('collections', this)">🌟 Подборки</div>
+    <div class="nav-btn" onclick="switchTab('moderation', this)">🛡️ Модерация</div>
+    <div class="nav-btn" onclick="switchTab('users', this)" id="nav-users" style="display: none;">👥 Юзеры</div>
+    <div class="nav-btn" onclick="switchTab('system', this)">⚙️ Система</div>
+    <div class="nav-btn" style="color:var(--text-muted); background:transparent;" onclick="toggleTheme()">🌓 Смена Темы</div>
+    <div class="nav-btn" style="color:var(--primary); border:1px solid var(--primary); margin-top:10px;" onclick="location.href='index.html'">🏠 На сайт</div>
+    
+    <div class="user-card">
+        <span id="u-role-badge" class="badge">ROLE</span>
+        <div id="u-name" style="font-weight: 900; font-size: 16px; margin-top: 8px;">User</div>
+        <button class="btn btn-danger" style="width: 100%; margin-top: 15px;" onclick="logout()">ВЫХОД</button>
+    </div>
+</div>
+
+<div class="main-content">
+    
+    <div id="dashboard" class="section active">
+        <h1>Аналитика</h1>
+        <div class="stats-grid">
+            <div class="stat-card"><p>Юзеров</p><h3 id="stat-users">0</h3></div>
+            <div class="stat-card"><p>Аниме</p><h3 id="stat-anime">0</h3></div>
+            <div class="stat-card"><p>Серий загружено</p><h3 id="stat-episodes">0</h3></div>
+        </div>
+        <div class="form-grid">
+            <div class="stat-card">
+                <p style="color:var(--primary);">🔥 Топ тайтлов по просмотрам</p>
+                <div id="top-anime-chart"></div>
+            </div>
+            <div class="stat-card">
+                <p style="color:var(--warning);">📺 Расписание (Онгоинги)</p>
+                <div id="ongoing-list" style="max-height: 200px; overflow-y:auto; font-weight:600; font-size:14px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="anime" class="section">
+        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+            <input type="text" id="search-input" style="flex:1; padding: 15px; border-radius: 12px; background:var(--input-bg); border:1px solid var(--surface-border); color:white; outline:none;" placeholder="🔍 Поиск аниме..." oninput="renderAnimeTable()">
+            <button class="btn btn-action" onclick="openMassModal()">⚡ Масс. парсинг</button>
+            <button class="btn btn-primary" onclick="openAddModal()">+ ДОБАВИТЬ</button>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>Обложка</th><th>Тайтл</th><th>Статус</th><th>Контент</th><th>Действия</th></tr></thead>
+                <tbody id="anime-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="collections" class="section">
+        <h1>Управление подборками</h1>
+        <p style="color:var(--text-muted); margin-bottom: 20px;">Создавай коллекции и добавляй туда аниме, чтобы они появились на главной.</p>
+        <div class="form-grid">
+            <div class="f-group"><input type="text" id="col-title" placeholder="Название (напр. Топ весны 2026)"></div>
+            <button class="btn btn-primary" onclick="createCollection()">+ СОЗДАТЬ</button>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>Название подборки</th><th>Аниме внутри</th><th>Действия</th></tr></thead>
+                <tbody id="col-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="moderation" class="section">
+        <h1>Центр модерации</h1>
+        <div class="form-grid">
+            <div class="stat-card" style="padding: 15px;">
+                <p style="color:var(--danger);">🚩 Репорты (Битые плееры)</p>
+                <div id="reports-list" style="max-height: 300px; overflow-y:auto; font-size: 13px;"></div>
+            </div>
+            <div class="stat-card" style="padding: 15px;">
+                <p style="color:var(--primary);">💬 Свежие комментарии</p>
+                <div id="mod-comments-list" style="max-height: 300px; overflow-y:auto; font-size: 13px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="users" class="section">
+        <h1>База пользователей</h1>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>Логин</th><th>Пароль</th><th>Роль</th><th>Статус</th><th>Действия</th></tr></thead>
+                <tbody id="users-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="system" class="section">
+        <h1>Настройки Системы</h1>
+        <div class="form-grid">
+            <div class="stat-card">
+                <p>💾 РЕЗЕРВНАЯ КОПИЯ</p>
+                <button class="btn btn-primary" onclick="exportData()">СКАЧАТЬ JSON</button>
+                <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
+                <button class="btn btn-action" onclick="document.getElementById('import-file').click()">ЗАГРУЗИТЬ JSON</button>
+            </div>
+            <div class="stat-card">
+                <p>📢 ГЛОБАЛЬНЫЙ ПУШ (САЙТ)</p>
+                <textarea id="sys-announcement" rows="2" style="width:100%; background:var(--input-bg); color:white; padding:10px; border-radius:10px;"></textarea>
+                <button class="btn btn-primary" style="margin-top:10px;" onclick="saveAnnouncement()">ОПУБЛИКОВАТЬ</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="col-manage-modal">
+    <div class="modal" style="max-width: 700px;">
+        <span class="modal-close" onclick="closeModal('col-manage-modal')">&times;</span>
+        <h2 id="col-manage-title" style="color:var(--primary); margin-bottom:10px; font-weight:900; text-transform:uppercase;">Подборка</h2>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:25px; font-weight: 600;">Отметь галочками аниме, которые должны быть в этой подборке. Кликай прямо на карточки!</p>
+        
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="col-search" placeholder="🔍 Поиск по базе..." oninput="filterColAnime()" style="width:100%; padding: 12px 18px; border-radius: 12px; background:var(--input-bg); border:1px solid var(--surface-border); color:white; outline:none; font-family: 'Nunito'; font-weight: 600;">
+        </div>
+
+        <div id="col-anime-list" style="max-height: 450px; overflow-y:auto; padding-right: 10px;"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="history-modal">
+    <div class="modal">
+        <span class="modal-close" onclick="closeModal('history-modal')">&times;</span>
+        <h2 style="color:var(--primary); margin-bottom:15px;">История просмотра</h2>
+        <h3 id="hist-username" style="margin-bottom:20px;">User</h3>
+        <div id="hist-content" style="max-height: 300px; overflow-y:auto; font-size:14px; font-weight:600;"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="mass-modal">
+    <div class="modal" style="max-width: 800px;">
+        <span class="modal-close" onclick="closeModal('mass-modal')">&times;</span>
+        <h2 style="color:var(--primary); margin-bottom:15px;">Массовое добавление</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px; font-weight: 600;">Введи названия аниме (каждое с новой строки). Бот сам найдет их на Shikimori.</p>
+        <textarea id="mass-titles" rows="8" style="width:100%; background:var(--input-bg); color:white; padding:15px; border-radius:12px; border:1px solid var(--surface-border); margin-bottom:15px; font-family: monospace;"></textarea>
+        <button class="btn btn-primary" id="btn-mass" style="width:100%; padding: 15px; font-size: 15px;" onclick="runMassParse()">🚀 ЗАПУСТИТЬ ПАРСЕР</button>
+        <div id="mass-log" style="margin-top:15px; font-size:13px; color:var(--primary); font-weight: 800;"></div>
+        <div id="mass-results" class="mass-grid"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="anime-modal">
+    <div class="modal">
+        <span class="modal-close" onclick="closeModal('anime-modal')">&times;</span>
+        <h2 id="modal-title" style="color:var(--primary); margin-bottom:25px; font-weight: 900; text-transform: uppercase;">Аниме</h2>
+        <div class="form-grid">
+            <div class="f-group"><label>Название</label><input type="text" id="a-title"></div>
+            <div class="f-group"><label>Статус</label><select id="a-status"><option>Онгоинг</option><option>Завершён</option></select></div>
+            <div class="f-group"><label>Обложка URL</label><input type="text" id="a-img-url"></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%; padding: 15px; margin-top: 15px;" onclick="saveAnime()">СОХРАНИТЬ В БАЗУ</button>
+    </div>
+</div>
+
+<script>
+    const currentUser = localStorage.getItem('currentUser');
+    const roles = JSON.parse(localStorage.getItem('usersRoles')) || {};
+    const myRole = roles[currentUser] || 'user';
+    let editId = null;
+    let currentColIndex = null;
+
+    function init() {
+        if (!currentUser || myRole === 'user') return document.body.innerHTML = "<h1 style='color:red; text-align:center; margin-top:50px;'>ДОСТУП ЗАКРЫТ</h1>";
+        document.getElementById('u-name').innerText = currentUser;
+        document.getElementById('u-role-badge').innerText = myRole;
+        if (myRole === 'admin') document.getElementById('nav-users').style.display = 'flex';
+        document.getElementById('sys-announcement').value = localStorage.getItem('siteAnnouncement') || "";
+        if(localStorage.getItem('adminTheme') === 'light') toggleTheme();
+        loadData();
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-theme');
+        localStorage.setItem('adminTheme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
+    }
+
+    function switchTab(tabId, el) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        loadData();
+    }
+
+    function loadData() {
+        const users = JSON.parse(localStorage.getItem('usersBase')) || {};
+        const animeData = JSON.parse(localStorage.getItem('animeData')) || [];
+        
+        document.getElementById('stat-users').innerText = Object.keys(users).length;
+        document.getElementById('stat-anime').innerText = animeData.length;
+        document.getElementById('stat-episodes').innerText = animeData.reduce((acc, a) => acc + (a.episodes?.length||0), 0);
+
+        renderDashboard(animeData, users);
+        if (myRole === 'admin') renderUsersTable(users);
+        renderAnimeTable();
+        renderModeration();
+        renderCollections();
+    }
+
+    function renderDashboard(animeData, users) {
+        const ongoings = animeData.filter(a => a.status === 'Онгоинг');
+        document.getElementById('ongoing-list').innerHTML = ongoings.length ? ongoings.map(a => `<div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);">${a.title}</div>`).join('') : '<span style="opacity:0.5">Нет онгоингов</span>';
+        
+        let topAnime = animeData.map(a => {
+            let views = 0;
+            Object.keys(users).forEach(u => views += (JSON.parse(localStorage.getItem(`watched_${u}_${a.id}`)) || []).length);
+            return { title: a.title, views };
+        }).sort((a,b)=>b.views-a.views).slice(0,5);
+
+        let maxViews = Math.max(...topAnime.map(a=>a.views), 1);
+        document.getElementById('top-anime-chart').innerHTML = topAnime.map(a => `
+            <div style="margin-top:15px;">
+                <div style="font-size:13px; font-weight:800; display:flex; justify-content:space-between;"><span>${a.title}</span><span style="color:var(--primary);">${a.views} пр.</span></div>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${(a.views/maxViews)*100}%"></div></div>
+            </div>
+        `).join('');
+    }
+
+    function renderAnimeTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        const data = (JSON.parse(localStorage.getItem('animeData')) || []).filter(a => a.title.toLowerCase().includes(q));
+        document.getElementById('anime-tbody').innerHTML = data.map(a => `
+            <tr>
+                <td><img src="${a.img}" style="width:45px; height:65px; border-radius:8px; object-fit:cover; box-shadow: 0 4px 10px rgba(0,0,0,0.3);"></td>
+                <td style="font-weight:800; font-size:15px;">${a.title}</td>
+                <td style="color:${a.status==='Онгоинг'?'var(--primary)':'white'}; font-weight: 800; font-size: 12px; text-transform: uppercase;">${a.status || 'Завершён'}</td>
+                <td style="font-size:12px; font-weight: 800; opacity:0.7;">Серий: ${a.episodes?.length||0}</td>
+                <td>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn btn-action" onclick="editAnime(${a.id})">✏️</button> 
+                        <button class="btn btn-danger" onclick="deleteAnime(${a.id})">🗑️</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    function openAddModal() { editId = null; document.getElementById('a-title').value=""; document.getElementById('anime-modal').style.display='flex'; }
+    function editAnime(id) { editId = id; const a = JSON.parse(localStorage.getItem('animeData')).find(x=>x.id===id); document.getElementById('a-title').value=a.title; document.getElementById('a-img-url').value=a.img; document.getElementById('a-status').value=a.status; document.getElementById('anime-modal').style.display='flex'; }
+    function saveAnime() {
+        let data = JSON.parse(localStorage.getItem('animeData')) || [];
+        const nA = { title: document.getElementById('a-title').value, img: document.getElementById('a-img-url').value, status: document.getElementById('a-status').value };
+        if(editId) { const idx = data.findIndex(x=>x.id===editId); data[idx]={...data[idx], ...nA}; } 
+        else { data.push({id: Date.now(), ...nA, episodes:[], characters:[], genres:[]}); }
+        localStorage.setItem('animeData', JSON.stringify(data)); closeModal('anime-modal'); loadData();
+    }
+    function deleteAnime(id) { if(confirm("Точно удалить?")) { let d=JSON.parse(localStorage.getItem('animeData')); localStorage.setItem('animeData', JSON.stringify(d.filter(x=>x.id!==id))); loadData(); } }
+
+    function openMassModal() { document.getElementById('mass-titles').value = ""; document.getElementById('mass-log').innerHTML = ""; document.getElementById('mass-results').innerHTML = ""; document.getElementById('mass-modal').style.display = 'flex'; }
+    
+    async function runMassParse() {
+        const titles = document.getElementById('mass-titles').value.split('\n').map(t=>t.trim()).filter(t=>t);
+        if(!titles.length) return;
+        
+        const btn = document.getElementById('btn-mass'); 
+        const log = document.getElementById('mass-log');
+        const resultsGrid = document.getElementById('mass-results');
+        
+        btn.disabled = true; 
+        let data = JSON.parse(localStorage.getItem('animeData')) || [];
+        resultsGrid.innerHTML = "";
+        
+        for(let i=0; i<titles.length; i++) {
+            log.innerHTML = `⏳ Парсим: ${titles[i]} (${i+1}/${titles.length})...`;
+            try {
+                const res = await fetch(`https://shikimori.one/api/animes?search=${encodeURIComponent(titles[i])}&limit=1`);
+                const sData = await res.json();
+                if(sData && sData.length > 0) {
+                    const det = await (await fetch(`https://shikimori.one/api/animes/${sData[0].id}`)).json();
+                    const newAnime = { id: Date.now()+i, title: det.russian||det.name, img: `https://shikimori.one${det.image.original}`, status: det.status==='ongoing'?'Онгоинг':'Завершён', desc: det.description?.replace(/\[\/?.*?\]/g, ''), genres: det.genres?.map(g=>g.russian)||[], episodes:[], characters:[] };
+                    data.push(newAnime);
+                    
+                    resultsGrid.innerHTML += `<div class="mass-card"><img src="${newAnime.img}"><span>${newAnime.title}</span></div>`;
+                }
+            } catch(e) {}
+        }
+        localStorage.setItem('animeData', JSON.stringify(data));
+        log.innerHTML = `✅ Готово! Добавлено в базу.`; btn.disabled = false; loadData();
+    }
+
+    function renderModeration() {
+        let allC = [];
+        for(let i=0; i<localStorage.length; i++) {
+            let k = localStorage.key(i);
+            if(k.startsWith('comments_')) {
+                let aId = k.split('_')[1];
+                let cms = JSON.parse(localStorage.getItem(k)) || [];
+                cms.forEach((c, idx) => allC.push({...c, aId, idx, key: k}));
+            }
+        }
+        document.getElementById('mod-comments-list').innerHTML = allC.length ? allC.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(c => `
+            <div style="padding:15px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; align-items: flex-start;">
+                <div><b style="color:var(--primary); font-size:15px;">${c.user}</b> <span style="opacity:0.5; font-size:11px; margin-left:10px;">${c.date}</span><br><div style="margin-top:5px; font-weight:600;">${c.text}</div></div>
+                <button class="btn btn-danger" style="padding:8px 12px;" onclick="delComment('${c.key}', ${c.idx})">Удалить</button>
+            </div>`).join('') : '<div style="padding: 10px; opacity: 0.5;">Нет свежих комментов</div>';
+
+        let reps = JSON.parse(localStorage.getItem('reports')) || [];
+        document.getElementById('reports-list').innerHTML = reps.length ? reps.map((r, i)=>`<div style="padding:15px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; align-items: flex-start;"><div><b style="color:var(--danger); font-size: 15px;">${r.anime} (Эп ${r.ep})</b><br><span style="opacity:0.7; font-size: 12px;">От: ${r.user}</span><br><div style="margin-top:5px; font-weight:600;">${r.msg}</div></div><button class="btn btn-success" style="padding:8px 12px;" onclick="delReport(${i})">Решено</button></div>`).join('') : '<div style="padding: 10px; opacity: 0.5;">Нет репортов. Всё работает!</div>';
+    }
+    function delComment(key, idx) { let c = JSON.parse(localStorage.getItem(key)); c.splice(idx,1); localStorage.setItem(key, JSON.stringify(c)); renderModeration(); }
+    function delReport(idx) { let r = JSON.parse(localStorage.getItem('reports')); r.splice(idx,1); localStorage.setItem('reports', JSON.stringify(r)); renderModeration(); }
+
+    function renderUsersTable(users) {
+        const uRoles = JSON.parse(localStorage.getItem('usersRoles')) || {};
+        const bans = JSON.parse(localStorage.getItem('bannedUsers')) || [];
+        document.getElementById('users-tbody').innerHTML = Object.keys(users).map(u => `
+            <tr>
+                <td class="${bans.includes(u)?'status-banned':''}"><b style="color:var(--primary); font-size:15px;">${u}</b></td>
+                <td style="opacity:0.3; font-family: monospace;">***</td>
+                <td style="font-weight:800; text-transform:uppercase;">${uRoles[u]||'user'}</td>
+                <td>${bans.includes(u)?'<span style="color:var(--danger); font-weight:900; background:rgba(239,68,68,0.1); padding:4px 8px; border-radius:6px;">BANNED</span>':'<span style="color:var(--success); font-weight:800;">OK</span>'}</td>
+                <td>
+                    <button class="btn btn-action" style="padding:6px 12px; font-size:11px;" onclick="showUserHistory('${u}')">👁️ История</button>
+                    <button class="btn btn-${bans.includes(u)?'success':'danger'}" style="padding:6px 12px; font-size:11px;" onclick="toggleBan('${u}')">${bans.includes(u)?'Разбан':'Бан'}</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+    function toggleBan(u) { let b = JSON.parse(localStorage.getItem('bannedUsers')) || []; if(b.includes(u)) b = b.filter(x=>x!==u); else b.push(u); localStorage.setItem('bannedUsers', JSON.stringify(b)); loadData(); }
+    function showUserHistory(u) {
+        document.getElementById('hist-username').innerText = u.toUpperCase();
+        const data = JSON.parse(localStorage.getItem('animeData')) || [];
+        let html = "";
+        data.forEach(a => {
+            let w = JSON.parse(localStorage.getItem(`watched_${u}_${a.id}`)) || [];
+            if(w.length) html += `<div style="padding:15px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; align-items:center;"><b style="font-size:15px;">${a.title}</b><span style="color:var(--primary); font-weight:800;">Посмотрел ${w.length} серий</span></div>`;
+        });
+        document.getElementById('hist-content').innerHTML = html || "<div style='padding:15px; opacity:0.5;'>Пусто, он ничего не смотрел.</div>";
+        document.getElementById('history-modal').style.display='flex';
+    }
+
+    // --- УПРАВЛЕНИЕ ПОДБОРКАМИ ---
+    function renderCollections() {
+        const c = JSON.parse(localStorage.getItem('collections')) || [];
+        document.getElementById('col-tbody').innerHTML = c.map((col, i) => `
+            <tr>
+                <td><b style="color:var(--primary); font-size: 15px;">${col.title}</b></td>
+                <td style="font-weight: 800;">${col.animeIds ? col.animeIds.length : 0} тайтлов</td>
+                <td>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn btn-action" onclick="manageCollection(${i})">⚙️ Настроить</button>
+                        <button class="btn btn-danger" onclick="delCollection(${i})">🗑️</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    function createCollection() {
+        const t = document.getElementById('col-title').value; if(!t) return;
+        let c = JSON.parse(localStorage.getItem('collections')) || [];
+        c.push({ title: t, animeIds: [] }); localStorage.setItem('collections', JSON.stringify(c));
+        document.getElementById('col-title').value=""; renderCollections();
+    }
+    
+    function delCollection(i) { let c=JSON.parse(localStorage.getItem('collections')); c.splice(i,1); localStorage.setItem('collections', JSON.stringify(c)); renderCollections(); }
+
+    function manageCollection(idx) {
+        currentColIndex = idx;
+        const c = JSON.parse(localStorage.getItem('collections')) || [];
+        const col = c[idx];
+        if(!col.animeIds) col.animeIds = [];
+        
+        document.getElementById('col-manage-title').innerText = col.title;
+        document.getElementById('col-search').value = ""; // Очищаем поиск при открытии
+        
+        renderColAnimeList(); // Вызов отдельной функции рендера
+        document.getElementById('col-manage-modal').style.display = 'flex';
+    }
+
+    // Фильтрация внутри модалки подборки
+    function filterColAnime() {
+        renderColAnimeList(document.getElementById('col-search').value.toLowerCase());
+    }
+
+    function renderColAnimeList(query = "") {
+        const c = JSON.parse(localStorage.getItem('collections')) || [];
+        const col = c[currentColIndex];
+        const animeData = JSON.parse(localStorage.getItem('animeData')) || [];
+        
+        const filteredData = animeData.filter(a => a.title.toLowerCase().includes(query));
+
+        document.getElementById('col-anime-list').innerHTML = filteredData.map(a => {
+            const isChecked = col.animeIds.includes(a.id);
+            const checkedClass = isChecked ? 'checked' : '';
+            return `
+            <label class="col-anime-item ${checkedClass}">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAnimeInCol(${a.id}, this.checked, this.parentElement)" style="width:22px; height:22px; accent-color:var(--primary); cursor:pointer;">
+                <img src="${a.img}" style="width:40px; height:60px; object-fit:cover; border-radius:8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                <div style="display:flex; flex-direction:column;">
+                    <span style="font-weight:800; font-size:15px;">${a.title}</span>
+                    <span style="font-size:11px; opacity:0.6; text-transform:uppercase; font-weight:800; margin-top:3px;">${a.status || 'Завершён'}</span>
+                </div>
+            </label>`;
+        }).join('');
+    }
+
+    function toggleAnimeInCol(animeId, isAdded, labelElement) {
+        let c = JSON.parse(localStorage.getItem('collections')) || [];
+        if(!c[currentColIndex].animeIds) c[currentColIndex].animeIds = [];
+        
+        if(isAdded) {
+            if(!c[currentColIndex].animeIds.includes(animeId)) c[currentColIndex].animeIds.push(animeId);
+            labelElement.classList.add('checked');
+        } else {
+            c[currentColIndex].animeIds = c[currentColIndex].animeIds.filter(id => id !== animeId);
+            labelElement.classList.remove('checked');
+        }
+        localStorage.setItem('collections', JSON.stringify(c));
+        renderCollections();
+    }
+
+    function exportData() { const d = { animeData: JSON.parse(localStorage.getItem('animeData')), usersBase: JSON.parse(localStorage.getItem('usersBase')), collections: JSON.parse(localStorage.getItem('collections')) }; const a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(d)); a.download = "wanime_backup.json"; document.body.appendChild(a); a.click(); a.remove(); }
+    function importData(e) { const reader = new FileReader(); reader.onload = (ev) => { const d = JSON.parse(ev.target.result); if(d.animeData) localStorage.setItem('animeData', JSON.stringify(d.animeData)); if(d.collections) localStorage.setItem('collections', JSON.stringify(d.collections)); loadData(); alert("Загружено!"); }; reader.readAsText(e.target.files[0]); }
+    function saveAnnouncement() { localStorage.setItem('siteAnnouncement', document.getElementById('sys-announcement').value); alert("Пуш отправлен на сайт!"); }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function logout() { localStorage.removeItem('currentUser'); location.href = 'index.html'; }
+
+    init();
+</script>
+</body>
+</html>

@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W-Anime | Minimal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- МИНИМАЛИСТИЧНАЯ ПАЛИТРА --- */
+        :root { 
+            --primary: #F5C518;
+            --bg-dark: #050505; --surface-dark: #121212; --border-dark: rgba(255,255,255,0.06);
+            --bg-light: #ffffff; --surface-light: #f8f9fa; --border-light: rgba(0,0,0,0.06);
+            --text-dark-theme: #ededed; --text-light-theme: #111111; 
+            --muted-dark: #888888; --muted-light: #666666;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { margin: 0; font-family: 'Nunito', sans-serif; transition: 0.3s ease; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        body.light { background: var(--bg-light); color: var(--text-light-theme); }
+        body.dark { background: var(--bg-dark); color: var(--text-dark-theme); }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(136,136,136,0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* ЖЕЛЕЗОБЕТОННЫЙ КОНТЕЙНЕР С ОТСТУПАМИ ПО 40PX */
+        .container { max-width: 1440px; margin: 0 auto; padding-left: 40px; padding-right: 40px; width: 100%; }
+
+        #global-announcement { display: none; background: var(--primary); color: #000; text-align: center; padding: 10px; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+
+        header { position: sticky; top: 0; z-index: 100; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-bottom: 1px solid; transition: 0.3s; }
+        body.light header { background: rgba(255, 255, 255, 0.85); border-color: var(--border-light); }
+        body.dark header { background: rgba(5, 5, 5, 0.85); border-color: var(--border-dark); }
+        
+        /* ИСПРАВЛЕНИЕ ТУТ: убрал padding: 15px 0, оставил только верх и низ, чтобы не убить бока */
+        .header-inner { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; padding-bottom: 15px; flex-wrap: wrap; gap: 15px; }
+        
+        .logo { font-size: 22px; font-weight: 800; color: inherit; display: flex; align-items: center; gap: 8px; letter-spacing: 0.5px; }
+        .logo span { color: var(--primary); }
+        
+        .nav a { margin: 0 15px; text-decoration: none; font-weight: 700; cursor: pointer; color: inherit; opacity: 0.6; transition: 0.2s; font-size: 15px; }
+        .nav a:hover { opacity: 1; color: var(--primary); }
+
+        .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .search, .genre-filter { padding: 10px 18px; border-radius: 8px; outline: none; background: transparent; color: inherit; font-family: inherit; font-weight: 500; font-size: 14px; transition: 0.2s; }
+        body.light .search, body.light .genre-filter { border: 1px solid var(--border-light); }
+        body.dark .search, body.dark .genre-filter { border: 1px solid var(--border-dark); }
+        .search:focus, .genre-filter:focus { border-color: var(--primary); }
+        body.dark .genre-filter option { background: var(--surface-dark); color: white; }
+
+        .theme-btn { background: none; border: none; font-size: 20px; cursor: pointer; opacity: 0.7; transition: 0.2s; }
+        .theme-btn:hover { opacity: 1; }
+        
+        .btn { padding: 10px 24px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 14px; transition: 0.2s; border: none; display: inline-block; text-align: center; }
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        
+        .btn-outline { background: transparent; border: 1px solid; color: inherit; }
+        body.dark .btn-outline { border-color: var(--border-dark); } body.light .btn-outline { border-color: var(--border-light); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        #user-block { display: none; align-items: center; gap: 15px; }
+        #header-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+        #header-avatar:hover { border-color: var(--primary); }
+
+        main { padding: 60px 0; flex-grow: 1; }
+        
+        .section-title { font-size: 26px; font-weight: 800; margin-bottom: 30px; display: flex; align-items: center; gap: 12px; }
+        .section-title::before { content: ""; display: block; width: 5px; height: 26px; background: var(--primary); border-radius: 4px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 30px; padding: 10px 0; }
+        
+        .horizontal-grid { 
+            display: flex; overflow-x: auto; gap: 25px; 
+            padding: 10px 40px 30px 40px; margin: 0 -40px 20px -40px;
+            scroll-snap-type: x mandatory; scroll-behavior: smooth;
+            -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .horizontal-grid::-webkit-scrollbar { display: none; }
+        .horizontal-grid .card { min-width: 240px; max-width: 240px; flex: 0 0 auto; scroll-snap-align: start; }
+
+        .card { border-radius: 12px; overflow: hidden; transition: 0.3s ease; display: flex; flex-direction: column; background: transparent; border: 1px solid; }
+        body.light .card { border-color: var(--border-light); }
+        body.dark .card { border-color: var(--border-dark); }
+        
+        .card:hover { transform: translateY(-5px); }
+        body.light .card:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.05); border-color: var(--primary); }
+        body.dark .card:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.4); border-color: var(--primary); }
+
+        .card-img-wrapper { position: relative; width: 100%; aspect-ratio: 2/3; overflow: hidden; background: var(--surface-dark); }
+        body.light .card-img-wrapper { background: var(--surface-light); }
+        .card-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s ease; }
+        .card:hover .card-img-wrapper img { transform: scale(1.05); }
+
+        .fav-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); opacity: 0; transition: 0.3s ease; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+        .card:hover .fav-overlay { opacity: 1; }
+        
+        .fav-btn-icon { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); font-size: 20px; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; color: white; }
+        .fav-btn-icon:hover { background: var(--primary); border-color: var(--primary); color: #000; transform: scale(1.1); }
+
+        .badge-completed { position: absolute; top: 12px; right: 12px; background: var(--primary); color: #000; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; z-index: 10; text-transform: uppercase; }
+        .card-rating { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0, 0.7); color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 800; z-index: 10; backdrop-filter: blur(4px); }
+
+        .progress-container { height: 3px; background: transparent; width: 100%; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 1s ease; }
+        
+        .card-content { padding: 18px; display: flex; flex-direction: column; flex-grow: 1; }
+        .progress-text { font-size: 12px; font-weight: 700; margin-bottom: 8px; color: var(--muted-dark); text-transform: uppercase; letter-spacing: 0.5px; }
+        body.light .progress-text { color: var(--muted-light); }
+        .card h3 { margin: 0 0 15px 0; font-size: 16px; font-weight: 700; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; flex-grow: 1; transition: 0.2s; }
+        .card:hover h3 { color: var(--primary); }
+        
+        #player-section, #cabinet-section { display: none; animation: fadeIn 0.4s ease; }
+        .player-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; flex-wrap: wrap; gap: 20px; }
+        .rating-area { display: flex; flex-direction: row-reverse; }
+        .rating-area input { display: none; }
+        .rating-area label { font-size: 36px; color: rgba(136,136,136,0.3); cursor: pointer; transition: 0.2s; line-height: 1; }
+        .rating-area input:checked ~ label, .rating-area label:hover, .rating-area label:hover ~ label { color: var(--primary); }
+
+        .anime-info-box { margin-bottom: 35px; font-size: 16px; line-height: 1.7; color: var(--text-dark-theme); }
+        body.light .anime-info-box { color: var(--text-light-theme); }
+        
+        .characters-scroll { display: flex; gap: 25px; overflow-x: auto; padding-bottom: 20px; scrollbar-width: none; margin: 0 -40px; padding: 0 40px 20px 40px; }
+        .characters-scroll::-webkit-scrollbar { display: none; }
+        .char-card { text-align: center; min-width: 90px; }
+        .char-card img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid transparent; transition: 0.3s; }
+        .char-card:hover img { border-color: var(--primary); transform: scale(1.05); }
+        .char-card p { font-weight: 700; font-size: 13px; margin-top: 10px; color: inherit; }
+
+        .iframe-container { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid; }
+        body.dark .iframe-container { border-color: var(--border-dark); } body.light .iframe-container { border-color: var(--border-light); }
+        #video-iframe { width: 100%; height: 100%; border: none; }
+        
+        .player-controls { display: flex; justify-content: space-between; align-items: center; margin: 25px 0 35px 0; flex-wrap: wrap; gap: 15px; }
+        .episode-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+        .ep-btn { padding: 12px 18px; border-radius: 8px; background: transparent; border: 1px solid; color: inherit; cursor: pointer; transition: 0.2s; font-weight: 700; font-size: 14px; }
+        body.dark .ep-btn { border-color: var(--border-dark); } body.light .ep-btn { border-color: var(--border-light); }
+        .ep-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .ep-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
+
+        .avatar-box { margin-bottom: 40px; display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+        #user-avatar { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; animation: fadeIn 0.2s; padding: 20px; }
+        .modal { background: var(--bg-light); padding: 45px; border-radius: 20px; width: 100%; max-width: 420px; text-align: center; }
+        body.dark .modal { background: var(--surface-dark); border: 1px solid var(--border-dark); }
+        .modal input { width: 100%; padding: 16px; margin: 10px 0; border-radius: 10px; border: 1px solid; background: transparent; font-family: inherit; font-weight: 600; font-size: 15px; outline: none; transition: 0.2s; color: inherit; }
+        body.dark .modal input { border-color: var(--border-dark); } body.light .modal input { border-color: var(--border-light); }
+        .modal input:focus { border-color: var(--primary); }
+
+        footer { border-top: 1px solid; text-align: center; padding: 50px 0; margin-top: auto; }
+        body.dark footer { border-color: var(--border-dark); } body.light footer { border-color: var(--border-light); }
+        
+        .spoiler-text { filter: blur(6px); cursor: pointer; transition: 0.3s; background: rgba(136,136,136,0.1); border-radius: 4px; padding: 2px 6px; user-select: none; }
+        .spoiler-text.revealed { filter: blur(0); background: transparent; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* АДАПТИВ ДЛЯ ТЕЛЕФОНОВ: чтобы там тоже ничего не прилипало */
+        @media (max-width: 768px) {
+            .container { padding-left: 20px; padding-right: 20px; }
+            .horizontal-grid { margin: 0 -20px 20px -20px; padding: 10px 20px 30px 20px; }
+            .characters-scroll { margin: 0 -20px; padding: 0 20px 20px 20px; }
+            .logo { font-size: 18px; }
+            .header-controls { justify-content: center; width: 100%; }
+        }
+    </style>
+</head>
+<body class="dark">
+
+<div id="global-announcement">Оповещение от администрации</div>
+
+<header>
+    <div class="container header-inner">
+        <div class="logo" style="cursor: pointer;" onclick="showCatalog()">
+            W-<span>Anime</span>
+        </div>
+        <nav class="nav">
+            <a onclick="showCatalog()">Каталог</a>
+            <a id="profile-link" onclick="showCabinet()" style="display:none;">Кабинет</a>
+            <a id="admin-link" href="admin.html" style="display:none; color: var(--primary);">Админ</a>
+        </nav>
+        <div class="header-controls">
+            <select id="sort-filter" class="genre-filter" onchange="filterAnime()">
+                <option value="default">Сортировка</option>
+                <option value="az">А - Я</option>
+                <option value="za">Я - А</option>
+            </select>
+            <select id="genre-filter" class="genre-filter" onchange="filterAnime()">
+                <option value="">Все жанры</option>
+            </select>
+            <input type="text" id="search" class="search" placeholder="Поиск..." oninput="filterAnime()">
+            <button onclick="toggleTheme()" class="theme-btn" title="Сменить тему">🌓</button>
+            <div id="auth-section"><button class="btn btn-primary" onclick="openAuthModal()">Войти</button></div>
+            <div id="user-block">
+                <img id="header-avatar" src="" onclick="showCabinet()">
+                <button class="btn btn-outline" style="padding: 8px 16px; font-size: 13px;" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    
+    <div id="catalog-section">
+        <div id="collections-showcase"></div>
+
+        <h2 class="section-title">Все аниме</h2>
+        <div class="grid" id="animeList"></div>
+    </div>
+
+    <div id="cabinet-section">
+        <h2 class="section-title">Профиль</h2>
+        <div class="avatar-box">
+            <img id="user-avatar" src="https://via.placeholder.com/150">
+            <div>
+                <h3 style="margin: 0 0 12px 0; font-size: 28px; font-weight: 800;" id="cab-username">User</h3>
+                <label class="btn btn-outline" style="cursor:pointer;">
+                    Сменить фото
+                    <input type="file" style="display:none" accept="image/*" onchange="uploadAvatar(this)">
+                </label>
+            </div>
+        </div>
+        <div id="favoriteList"></div>
+    </div>
+
+    <div id="player-section">
+        <div class="player-header" id="player-top">
+            <div>
+                <div style="display: flex; gap: 12px; margin-bottom:20px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" onclick="showCatalog()">Назад</button>
+                    <button class="btn btn-outline" onclick="shareAnime()">Поделиться</button>
+                    <button class="btn btn-outline" style="color: #ef4444; border-color: rgba(239,68,68,0.3);" onclick="reportPlayer()">Ошибка плеера</button>
+                </div>
+                <h2 id="player-title" style="margin: 0; font-size: 38px; font-weight: 800;">Название</h2>
+            </div>
+            <div class="rating-area">
+                <input type="radio" id="star-5" name="rating" value="5" onclick="setRating(5)"><label for="star-5">★</label>
+                <input type="radio" id="star-4" name="rating" value="4" onclick="setRating(4)"><label for="star-4">★</label>
+                <input type="radio" id="star-3" name="rating" value="3" onclick="setRating(3)"><label for="star-3">★</label>
+                <input type="radio" id="star-2" name="rating" value="2" onclick="setRating(2)"><label for="star-2">★</label>
+                <input type="radio" id="star-1" name="rating" value="1" onclick="setRating(1)"><label for="star-1">★</label>
+            </div>
+        </div>
+
+        <div class="anime-info-box">
+            <p id="player-desc"></p>
+            <div id="chars-container" style="display: none; margin-top: 30px;">
+                <h4 style="margin-bottom: 20px; font-weight: 700; font-size: 15px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px;">Персонажи</h4>
+                <div class="characters-scroll" id="anime-characters"></div>
+            </div>
+        </div>
+
+        <div class="iframe-container"><iframe id="video-iframe" src="" allowfullscreen></iframe></div>
+        
+        <div class="player-controls">
+            <div style="display: flex; gap: 15px;">
+                <button id="prev-ep-btn" class="btn btn-outline" onclick="navigateEp(-1)">« Предыдущая</button>
+                <button id="next-ep-btn" class="btn btn-outline" onclick="navigateEp(1)">Следующая »</button>
+            </div>
+            <button id="reset-progress-btn" class="btn" style="background: rgba(239,68,68,0.1); color: #ef4444;" onclick="resetProgress()">Сбросить прогресс</button>
+        </div>
+
+        <div class="episode-buttons" id="episode-buttons"></div>
+
+        <div style="margin-top:50px; border-top: 1px solid rgba(136,136,136,0.1); padding-top: 40px;">
+            <h4 style="font-size: 22px; font-weight: 800; margin-bottom: 25px;">Отзывы</h4>
+            <div style="display:flex; flex-wrap: wrap; gap:15px; margin-bottom:40px; align-items: center;">
+                <input type="text" id="comment-input" class="search" style="flex:1; min-width: 250px; padding: 14px 20px; font-size: 15px;" placeholder="Написать отзыв...">
+                <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; opacity: 0.8; font-weight: 600;">
+                    <input type="checkbox" id="spoiler-check" style="accent-color: var(--primary); width: 18px; height: 18px;"> Спойлер
+                </label>
+                <button class="btn btn-primary" onclick="addComment()" style="padding: 14px 25px;">Отправить</button>
+            </div>
+            <div id="comments-list"></div>
+        </div>
+
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <h3 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 800;">W-ANIME</h3>
+        <p style="opacity: 0.5; font-size: 14px; margin: 0;">Ваш персональный аниме-каталог. &copy; 2026</p>
+    </div>
+</footer>
+
+<div class="modal-overlay" id="auth-modal">
+    <div class="modal">
+        <h2 style="margin-top:0; font-size: 28px; font-weight: 800; margin-bottom: 25px;" id="auth-title">Вход</h2>
+        <div style="display:flex; gap:12px; margin-bottom:25px;">
+            <button class="btn btn-outline" id="tab-login" onclick="switchAuthTab('login')" style="flex:1; border-color:var(--primary); color:var(--primary);">Вход</button>
+            <button class="btn btn-outline" id="tab-reg" onclick="switchAuthTab('reg')" style="flex:1;">Рега</button>
+        </div>
+        <input type="text" id="username-input" placeholder="Никнейм">
+        <input type="password" id="password-input" placeholder="Пароль">
+        <input type="password" id="password-confirm" placeholder="Повтори пароль" style="display:none;">
+        <button class="btn btn-primary" style="width:100%; margin-top:20px; font-size: 15px;" onclick="handleAuth()">Продолжить</button>
+        <button style="background:none; border:none; margin-top:20px; cursor:pointer; color:inherit; opacity: 0.5; font-size: 13px; font-weight: 600;" onclick="closeAuthModal()">Отмена</button>
+    </div>
+</div>
+
+<script>
+let animeData = JSON.parse(localStorage.getItem('animeData')) || [];
+let currentId = null;
+let currentEpIndex = 0; 
+let authMode = 'login'; 
+
+function initTheme() {
+    if (localStorage.getItem('theme') === 'light') { document.body.classList.add('light'); document.body.classList.remove('dark'); } 
+    else { document.body.classList.add('dark'); document.body.classList.remove('light'); }
+}
+
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.style = `position: fixed; bottom: 30px; right: 30px; padding: 14px 28px; background: ${type === 'success' ? 'var(--primary)' : '#ef4444'}; color: ${type==='error'?'white':'#000'}; font-weight: 700; font-size: 14px; border-radius: 8px; z-index: 9999; animation: fadeIn 0.3s;`;
+    toast.innerText = message; document.body.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = '0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+function checkAnnouncements() {
+    const msg = localStorage.getItem('siteAnnouncement');
+    if(msg && msg.trim() !== "") {
+        const alertBox = document.getElementById('global-announcement');
+        alertBox.innerText = msg; alertBox.style.display = 'block';
+    }
+}
+
+function checkAuth() {
+    const user = localStorage.getItem('currentUser');
+    if (user) {
+        const bans = JSON.parse(localStorage.getItem('bannedUsers')) || [];
+        if(bans.includes(user)) {
+            alert("Доступ закрыт. Аккаунт заблокирован.");
+            localStorage.removeItem('currentUser'); location.reload(); return;
+        }
+
+        document.getElementById('auth-section').style.display = 'none';
+        document.getElementById('user-block').style.display = 'flex';
+        document.getElementById('profile-link').style.display = 'inline';
+        if ((JSON.parse(localStorage.getItem('usersRoles')) || {})[user] === 'admin') document.getElementById('admin-link').style.display = 'inline';
+        const avatar = localStorage.getItem(`avatar_${user}`) || "https://via.placeholder.com/150";
+        document.getElementById('header-avatar').src = avatar; document.getElementById('user-avatar').src = avatar;
+        document.getElementById('cab-username').innerText = user;
+    }
+}
+
+function handleAuth() {
+    const login = document.getElementById('username-input').value.trim();
+    const pass = document.getElementById('password-input').value.trim();
+    if (login.length < 2) return showToast("Ник слишком короткий", "error");
+
+    const bans = JSON.parse(localStorage.getItem('bannedUsers')) || [];
+    if(bans.includes(login)) return showToast("Аккаунт забанен", "error");
+
+    let users = JSON.parse(localStorage.getItem('usersBase')) || {};
+    if (authMode === 'reg') {
+        if (users[login]) return showToast("Ник занят", "error");
+        users[login] = pass; localStorage.setItem('usersBase', JSON.stringify(users));
+        showToast("Успешно!");
+    } else if (users[login] !== pass) return showToast("Неверные данные", "error");
+    
+    localStorage.setItem('currentUser', login); location.reload();
+}
+
+function initGenres() {
+    let genres = new Set();
+    animeData.forEach(a => { if(a.genres) a.genres.forEach(g => genres.add(g)); });
+    document.getElementById('genre-filter').innerHTML = '<option value="">Все жанры</option>' + Array.from(genres).sort().map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+function filterAnime() {
+    const textVal = document.getElementById('search').value.toLowerCase();
+    const genreVal = document.getElementById('genre-filter').value;
+    const sortVal = document.getElementById('sort-filter').value;
+    let filtered = animeData.filter(a => a.title.toLowerCase().includes(textVal) && (genreVal === "" || (a.genres && a.genres.includes(genreVal))));
+    if (sortVal === 'az') filtered.sort((a, b) => a.title.localeCompare(b.title));
+    else if (sortVal === 'za') filtered.sort((a, b) => b.title.localeCompare(a.title));
+    render(filtered);
+}
+
+function renderCollections() {
+    let cols = JSON.parse(localStorage.getItem('collections')) || [];
+    let hasValidCollections = cols.some(c => c.animeIds && c.animeIds.length > 0);
+
+    if(!hasValidCollections && animeData.length > 0) {
+        cols = [
+            { title: "Топ весны 2026", animeIds: animeData.slice(0, 5).map(a=>a.id) },
+            { title: "Летний вайб", animeIds: animeData.slice(5, 10).map(a=>a.id) }
+        ];
+    }
+
+    let html = "";
+    const user = localStorage.getItem('currentUser');
+    const favs = JSON.parse(localStorage.getItem(`fav_${user}`)) || [];
+
+    cols.forEach(c => {
+        if(!c.animeIds || c.animeIds.length === 0) return;
+        const cAnime = animeData.filter(a => c.animeIds.includes(a.id));
+        if(cAnime.length === 0) return;
+
+        html += `<h2 class="section-title">${c.title}</h2>`;
+        html += `<div class="horizontal-grid">`;
+        html += cAnime.map(a => createCard(a, favs.includes(a.id))).join('');
+        html += `</div>`;
+    });
+    
+    document.getElementById('collections-showcase').innerHTML = html;
+}
+
+function shareAnime() { navigator.clipboard.writeText(window.location.origin + window.location.pathname + "?animeId=" + currentId).then(() => showToast("Ссылка скопирована")).catch(() => showToast("Ошибка", "error")); }
+
+function reportPlayer() {
+    const user = localStorage.getItem('currentUser') || 'Аноним';
+    const item = animeData.find(a => a.id === currentId);
+    let reps = JSON.parse(localStorage.getItem('reports')) || [];
+    reps.push({ anime: item.title, ep: currentEpIndex + 1, user: user, msg: "Плеер не работает", date: new Date().toLocaleString() });
+    localStorage.setItem('reports', JSON.stringify(reps));
+    showToast("Жалоба отправлена.");
+}
+
+function renderComments(id) {
+    const comments = JSON.parse(localStorage.getItem(`comments_${id}`)) || [];
+    document.getElementById('comments-list').innerHTML = comments.map(c => {
+        const textClass = c.spoiler ? 'spoiler-text' : '';
+        const onClickAttr = c.spoiler ? `onclick="this.classList.add('revealed')"` : '';
+        const warning = c.spoiler ? `<span style="color:#ef4444; font-size: 10px; border: 1px solid rgba(239,68,68,0.3); padding: 2px 6px; border-radius: 4px; margin-left: 10px; font-weight:800;">СПОЙЛЕР</span>` : '';
+        return `
+        <div style="border-bottom: 1px solid rgba(136,136,136,0.1); padding: 20px 0;">
+            <strong style="font-size: 15px; font-weight: 800;">${c.user}</strong> ${warning}
+            <div style="margin-top: 8px;"><p class="${textClass}" ${onClickAttr} style="margin: 0; font-size: 15px; display: inline-block;">${c.text}</p></div>
+            <div style="opacity:0.4; font-size:12px; margin-top: 8px;">${c.date}</div>
+        </div>`;
+    }).join('');
+}
+
+function addComment() {
+    const user = localStorage.getItem('currentUser');
+    const input = document.getElementById('comment-input');
+    const spoilerCheck = document.getElementById('spoiler-check');
+    if(!user) return showToast("Нужна авторизация", "error");
+    if(!input.value.trim()) return;
+    
+    const comments = JSON.parse(localStorage.getItem(`comments_${currentId}`)) || [];
+    comments.unshift({ user: user, text: input.value, date: new Date().toLocaleString(), spoiler: spoilerCheck.checked });
+    localStorage.setItem(`comments_${currentId}`, JSON.stringify(comments));
+    input.value = ""; spoilerCheck.checked = false; renderComments(currentId);
+}
+
+function resetProgress() {
+    const user = localStorage.getItem('currentUser');
+    if(!user || !currentId) return;
+    if(confirm("Сбросить прогресс?")) {
+        localStorage.removeItem(`watched_${user}_${currentId}`);
+        showToast("Прогресс удален"); openPlayer(currentId); 
+    }
+}
+
+function updateNavButtons(totalEps) {
+    document.getElementById('prev-ep-btn').disabled = (currentEpIndex <= 0);
+    document.getElementById('next-ep-btn').disabled = (currentEpIndex >= totalEps - 1);
+}
+
+function navigateEp(direction) {
+    const item = animeData.find(a => a.id === currentId);
+    if(!item || !item.episodes) return;
+    const newIdx = currentEpIndex + direction;
+    if (newIdx >= 0 && newIdx < item.episodes.length) {
+        changeEp(item.episodes[newIdx].src, document.getElementById('episode-buttons').children[newIdx], newIdx);
+    }
+}
+
+function changeEp(src, btn, idx) {
+    currentEpIndex = idx; document.getElementById('video-iframe').src = src;
+    document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    
+    const item = animeData.find(a => a.id === currentId);
+    if(item && item.episodes) updateNavButtons(item.episodes.length);
+    
+    const user = localStorage.getItem('currentUser');
+    if(user) {
+        let watched = JSON.parse(localStorage.getItem(`watched_${user}_${currentId}`)) || [];
+        if(!watched.includes(idx)) { 
+            watched.push(idx); localStorage.setItem(`watched_${user}_${currentId}`, JSON.stringify(watched));
+            document.getElementById('reset-progress-btn').style.display = 'block';
+        }
+    }
+}
+
+function openPlayer(id, targetEp = 0) {
+    currentId = id; const item = animeData.find(a => a.id === id); const user = localStorage.getItem('currentUser');
+    
+    document.getElementById('catalog-section').style.display = 'none'; document.getElementById('cabinet-section').style.display = 'none'; document.getElementById('player-section').style.display = 'block';
+    document.getElementById('player-title').innerText = item.title; document.getElementById('player-desc').innerText = item.desc || "Нет описания.";
+    
+    const charWrapper = document.getElementById('chars-container');
+    if (item.characters && item.characters.length > 0) {
+        document.getElementById('anime-characters').innerHTML = item.characters.map(c => `<div class="char-card"><img src="${c.img}" onerror="this.src='https://via.placeholder.com/70'"><p>${c.name}</p></div>`).join('');
+        charWrapper.style.display = 'block';
+    } else charWrapper.style.display = 'none';
+
+    document.querySelectorAll('.rating-area input').forEach(inp => inp.checked = (inp.value == localStorage.getItem(`rating_${user}_${id}`)));
+
+    const watched = user ? JSON.parse(localStorage.getItem(`watched_${user}_${id}`)) || [] : [];
+    document.getElementById('reset-progress-btn').style.display = watched.length > 0 ? 'block' : 'none';
+
+    const epContainer = document.getElementById('episode-buttons');
+    if (item.episodes && item.episodes.length > 0) {
+        epContainer.innerHTML = item.episodes.map((ep, i) => `<button class="ep-btn" onclick="changeEp('${ep.src}', this, ${i})">${i+1} серия</button>`).join('');
+        const targetBtn = epContainer.children[targetEp] || epContainer.firstElementChild;
+        const targetSrc = item.episodes[targetEp] ? item.episodes[targetEp].src : item.episodes[0].src;
+        changeEp(targetSrc, targetBtn, targetEp);
+    } else {
+        epContainer.innerHTML = "<span style='opacity:0.5; font-size: 14px;'>Серии не добавлены.</span>"; updateNavButtons(0);
+    }
+
+    renderComments(id); window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function createCard(item, isFav) {
+    const user = localStorage.getItem('currentUser');
+    const watched = JSON.parse(localStorage.getItem(`watched_${user}_${item.id}`)) || [];
+    const total = item.episodes ? item.episodes.length : 1;
+    const progress = (watched.length / total) * 100;
+    
+    const isCompleted = (total > 0 && watched.length === total);
+    const badgeHtml = isCompleted ? `<div class="badge-completed">✓ ПРОСМОТРЕНО</div>` : '';
+    const userRating = user ? localStorage.getItem(`rating_${user}_${item.id}`) : null;
+    const ratingHtml = userRating ? `<div class="card-rating">★ ${userRating}</div>` : '';
+
+    let targetEp = 0; let watchBtnText = "Смотреть";
+    if (watched.length > 0 && watched.length < total) {
+        for(let i=0; i<total; i++) { if(!watched.includes(i)) { targetEp = i; break; } }
+        watchBtnText = `Эп. ${targetEp + 1}`;
+    } else if (isCompleted) watchBtnText = "Заново";
+
+    return `
+        <div class="card">
+            <div class="card-img-wrapper" onclick="openPlayer(${item.id}, ${targetEp})" style="cursor:pointer;">
+                ${badgeHtml} ${ratingHtml}
+                <img src="${item.img}" loading="lazy">
+                <div class="fav-overlay"><button class="fav-btn-icon" onclick="event.stopPropagation(); toggleFav(${item.id})" title="Избранное">${isFav?'♥':'♡'}</button></div>
+            </div>
+            <div class="progress-container"><div class="progress-fill" style="width:${progress}%"></div></div>
+            <div class="card-content">
+                <div class="progress-text">${watched.length} ИЗ ${total}</div>
+                <h3 title="${item.title}">${item.title}</h3>
+                <button class="btn btn-outline" style="width:100%; border-color: inherit;" onclick="openPlayer(${item.id}, ${targetEp})">${watchBtnText}</button>
+            </div>
+        </div>
+    `;
+}
+
+function render(data) {
+    const user = localStorage.getItem('currentUser');
+    const favs = JSON.parse(localStorage.getItem(`fav_${user}`)) || [];
+    document.getElementById('animeList').innerHTML = data.map(a => createCard(a, favs.includes(a.id))).join('');
+}
+
+function showCabinet() {
+    const user = localStorage.getItem('currentUser');
+    if(!user) return openAuthModal();
+    document.getElementById('catalog-section').style.display = 'none'; document.getElementById('player-section').style.display = 'none'; document.getElementById('cabinet-section').style.display = 'block';
+    
+    const favs = JSON.parse(localStorage.getItem(`fav_${user}`)) || [];
+    let cabinetHtml = "";
+    
+    const inProgress = animeData.filter(a => { const w = JSON.parse(localStorage.getItem(`watched_${user}_${a.id}`)) || []; return w.length > 0 && w.length < (a.episodes ? a.episodes.length : 1); });
+    if (inProgress.length > 0) cabinetHtml += `<h3 class="section-title" style="margin-top: 20px;">В процессе</h3><div class="grid" style="margin-bottom: 40px;">${inProgress.map(a => createCard(a, favs.includes(a.id))).join('')}</div>`;
+    
+    cabinetHtml += `<h3 class="section-title" style="margin-top: 20px;">Избранное</h3><div class="grid">${animeData.filter(a => favs.includes(a.id)).map(a => createCard(a, true)).join('')}</div>`;
+    document.getElementById('favoriteList').innerHTML = cabinetHtml;
+}
+
+window.onload = () => { initTheme(); checkAnnouncements(); checkAuth(); initGenres(); renderCollections(); render(animeData); };
+
+function logout() { localStorage.removeItem('currentUser'); location.reload(); }
+function openAuthModal() { document.getElementById('auth-modal').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+function closeAuthModal() { document.getElementById('auth-modal').style.display = 'none'; document.body.style.overflow = 'auto'; }
+function toggleTheme() { const isDark = document.body.classList.toggle('dark'); document.body.classList.toggle('light', !isDark); localStorage.setItem('theme', isDark ? 'dark' : 'light'); }
+function showCatalog() { location.reload(); }
+function switchAuthTab(m) { 
+    authMode = m; 
+    const loginBtn = document.getElementById('tab-login');
+    const regBtn = document.getElementById('tab-reg');
+    
+    if(m === 'login') {
+        loginBtn.style.borderColor = 'var(--primary)'; loginBtn.style.color = 'var(--primary)';
+        regBtn.style.borderColor = ''; regBtn.style.color = '';
+    } else {
+        regBtn.style.borderColor = 'var(--primary)'; regBtn.style.color = 'var(--primary)';
+        loginBtn.style.borderColor = ''; loginBtn.style.color = '';
+    }
+    
+    document.getElementById('password-confirm').style.display = m === 'reg' ? 'block' : 'none'; 
+    document.getElementById('auth-title').innerText = m === 'reg' ? 'Регистрация' : 'Вход'; 
+}
+function toggleFav(id) {
+    const user = localStorage.getItem('currentUser');
+    if(!user) return openAuthModal();
+    let favs = JSON.parse(localStorage.getItem(`fav_${user}`)) || [];
+    if(favs.includes(id)) { favs = favs.filter(i => i !== id); showToast("Удалено"); }
+    else { favs.push(id); showToast("Добавлено"); }
+    localStorage.setItem(`fav_${user}`, JSON.stringify(favs));
+    document.getElementById('cabinet-section').style.display === 'block' ? showCabinet() : filterAnime();
+}
+function setRating(rating) {
+    const user = localStorage.getItem('currentUser');
+    if(!user) return showToast("Войдите в аккаунт", "error");
+    localStorage.setItem(`rating_${user}_${currentId}`, rating); showToast(`Оценка: ${rating}`);
+}
+</script>
+</body>
+</html>
